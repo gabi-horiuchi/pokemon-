@@ -1,0 +1,112 @@
+from enum import Enum
+from typing import List, Set
+
+
+class Elemento(Enum):
+    TERRA = "Terra"
+    ELETRICO = "Eletrico"
+    VOADOR = "Voador"
+    FANTASMA = "Fantasma"
+    PSICO = "Psico"
+    GRAMA = "Grama"
+    AGUA = "Agua"
+    FOGO = "Fogo"
+    DRAGAO = "Dragao"
+
+class MapeadorEvolucao:
+   
+    
+    def __init__(self):
+       
+        self.dicionario_inputs = {
+            "TE": Elemento.TERRA,
+            "EL": Elemento.ELETRICO,
+            "VO": Elemento.VOADOR,
+            "FA": Elemento.FANTASMA,
+            "PS": Elemento.PSICO,
+            "GR": Elemento.GRAMA,
+            "AG": Elemento.AGUA,
+            "FO": Elemento.FOGO,
+            "DR": Elemento.DRAGAO
+        }
+        
+        
+        self.todos_elementos: Set[Elemento] = set(Elemento)
+
+    def obter_evolucoes_compativeis(self, tipo: Elemento) -> Set[Elemento]:
+       
+     
+        evolucoes_possiveis = self.todos_elementos.copy()
+        evolucoes_possiveis.discard(tipo)
+
+     
+        if tipo == Elemento.VOADOR:
+            return {Elemento.DRAGAO}
+        elif tipo == Elemento.FOGO:
+            return {Elemento.DRAGAO, Elemento.VOADOR}
+            
+   
+        elif tipo == Elemento.AGUA:
+            evolucoes_possiveis.discard(Elemento.ELETRICO)
+        elif tipo == Elemento.ELETRICO:
+            evolucoes_possiveis.discard(Elemento.AGUA)
+            
+     
+        elif tipo == Elemento.FANTASMA:
+            evolucoes_possiveis.discard(Elemento.PSICO)
+
+        return evolucoes_possiveis
+
+    def processar_inputs(self) -> None:
+        
+        print("-" * 60)
+        print("SISTEMA DE MAPEAMENTO DE EVOLUÇÕES - PROF. CARVALHO")
+        print("Códigos permitidos: TE, EL, VO, FA, PS, GR, AG, FO, DR")
+        print("Regra: Insere no mínimo 2 e no máximo 9 elementos.")
+        print("-" * 60)
+
+        elementos_analisados: List[Elemento] = []
+
+        
+        while True:
+           
+            if len(elementos_analisados) == 9:
+                print("\n Atingiu o limite máximo de 9 elementos!")
+                break 
+
+           
+            codigo = input(f"\nInsere o código do elemento {len(elementos_analisados) + 1} (ou 'SAIR'): ").strip().upper()
+
+       
+            if codigo == 'SAIR':
+                
+                if len(elementos_analisados) < 2:
+                    print(f" Atenção: Precisa inserir pelo menos 2 elementos. Atualmente tem {len(elementos_analisados)}.")
+                    continue 
+                else:
+                    break 
+
+         
+            if codigo in self.dicionario_inputs:
+                elemento_escolhido = self.dicionario_inputs[codigo]
+                elementos_analisados.append(elemento_escolhido)
+                print(f" {elemento_escolhido.value} adicionado com sucesso.")
+            else:
+                print(" Código inválido! Por favor, use um dos códigos listados.")
+
+       
+        print("\n" + "=" * 50)
+        print(" RELATÓRIO DE EVOLUÇÕES COMPATÍVEIS")
+        print("=" * 50)
+        
+        for elemento in elementos_analisados:
+            compativeis = self.obter_evolucoes_compativeis(elemento)
+            nomes_compativeis = [e.value for e in compativeis]
+            
+            print(f" Elemento Base: {elemento.value.upper()}")
+            print(f"   Pode evoluir para: {', '.join(nomes_compativeis)}\n")
+
+
+if __name__ == "__main__":
+    mapeador = MapeadorEvolucao()
+    mapeador.processar_inputs()
